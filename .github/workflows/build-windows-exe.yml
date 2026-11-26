@@ -1,0 +1,63 @@
+name: Build Windows installer
+
+on:
+  push:
+    branches:
+      - build/windows-exe
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/checkout@v4
+        with:
+          repository: zxcloli666/SoundCloud-Desktop
+          ref: 2c3ed6ba5d7c9bf2c0e10cab80ff1033cb738022
+          path: source
+          persist-credentials: false
+
+      - name: Apply local changes
+        shell: bash
+        run: git -C source apply "$GITHUB_WORKSPACE/local-build.patch"
+
+      - name: Install protoc and nasm
+        shell: pwsh
+        run: |
+          $protoc = "$env:RUNNER_TEMP\protoc"
+          Invoke-WebRequest -Uri https://github.com/protocolbuffers/protobuf/releases/download/v33.1/protoc-33.1-win64.zip -OutFile "$protoc.zip"
+          Expand-Archive "$protoc.zip" -DestinationPath $protoc
+          Add-Content $env:GITHUB_PATH "$protoc\bin"
+          choco install nasm -y --no-progress
+
+      - uses: pnpm/action-setup@v6
+        with:
+          version: 10
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install Rust toolchain
+        working-directory: source
+        shell: bash
+        run: bash scripts/ci-toolchain.sh
+
+      - name: Install frontend dependencies
+        working-directory: source/desktop
+        run: pnpm install --frozen-lockfile
+
+      - name: Build installer
+        working-directory: source/desktop
+        run: pnpm tauri build --bundles nsis
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: soundcloud-desktop-windows-x64-installer
+          path: source/desktop/src-tauri/target/release/bundle/nsis/*.exe
+          if-no-files-found: error
+          retention-days: 7
