@@ -4,10 +4,10 @@
 </a>
 </p>
 
-<h1 align="center"><a href="https://getsoundcloud.app/en">SoundCloud Desktop</a></h1>
+<h1 align="center"><a href="https://getsoundcloud.app/en">MoseCloud Desktop</a></h1>
 
 <p align="center">
-<b>SoundCloud on your computer. The way it should be.</b><br>
+<b>MoseCloud on your computer. The way it should be.</b><br>
 No ads. No captcha. Synced lyrics, music videos, offline. Free.
 </p>
 
